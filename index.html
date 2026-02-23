@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lock In!</title>
+
+<style>
+html, body{
+    height:100%;
+    margin:0;
+}
+
+body{
+    text-align:center;
+    background:linear-gradient(180deg, #02023d 5%, #e6849b 50%, #feac4d 100%);
+    background-repeat:no-repeat;
+    background-attachment:fixed;
+    color:white;
+    font-family:sans-serif;
+}
+
+button{
+    padding:10px 20px;
+    border-radius:10px;
+    border:none;
+    margin:5px;
+    background:#ffb347;
+    cursor:pointer;
+}
+
+#size{ display:none; }
+
+#candleBox{
+    width:100px;
+    margin:20px auto;
+    position:relative;
+    display:none;
+}
+
+#candle{
+    width:60px;
+    height:200px;
+    background:#fff3c4;
+    margin:auto;
+    border-radius:10px;
+    position:relative;
+}
+
+#candleTime{
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    font-weight:bold;
+    color:black;
+}
+
+#flame{
+    width:20px;
+    height:30px;
+    background:orange;
+    border-radius:50%;
+    position:absolute;
+    top:-25px;
+    left:0;
+    right:0;
+    margin:auto;
+    animation:flicker 0.3s infinite alternate;
+}
+
+.drip{
+    width:8px;
+    height:15px;
+    background:#fff3c4;
+    position:absolute;
+    left:20px;
+    top:0;
+    border-radius:50%;
+    animation:drop 2s infinite;
+}
+
+@keyframes drop{
+    from{top:0;opacity:1;}
+    to{top:80px;opacity:0;}
+}
+
+@keyframes flicker{
+    from{transform:scale(1);}
+    to{transform:scale(1.2);}
+}
+</style>
+</head>
+
+<body>
+<h2>Time To Lock In</h2>
+<input type="number" id="min" placeholder="Minutes">
+<button id="b1" onclick="readin()">Set Custom Timer</button><br><br>
+
+<button id="b2" onclick="showSize()">Study until candle burns out</button><br>
+
+<select id="size" onchange="enableStart()">
+<option value="">Choose Size</option>
+<option value="Short">Short</option>
+<option value="Medium">Medium</option>
+<option value="Large">Large</option>
+</select><br><br>
+
+<button id="b3" onclick="startCandle()" disabled>Start Candle</button><br><br>
+
+<div id="candleBox">
+    <div id="flame"></div>
+    <div id="candle">
+        <div id="candleTime"></div>
+    </div>
+</div>
+
+<div id="display"></div>
+<div id="info"></div>
+<div id="status"></div>
+
+<script>
+let mode="normal";
+let intervalId=null;
+let totalSeconds=0;
+
+function startTimer(minutes){
+    clearInterval(intervalId);
+
+    totalSeconds=minutes*60;
+    let timeLeft=totalSeconds;
+
+    document.getElementById("flame").style.display="block";
+
+    intervalId=setInterval(()=>{
+        let candle=document.getElementById("candle");
+        let percent=timeLeft/totalSeconds;
+
+        // TIME DISPLAY
+        let m=Math.floor(timeLeft/60).toString().padStart(2,'0');
+        let s=(timeLeft%60).toString().padStart(2,'0');
+
+        if(mode==="normal")
+            document.getElementById("display").innerText=m+":"+s;
+        else
+            document.getElementById("candleTime").innerText=m+":"+s;
+
+        // CANDLE LOGIC
+        if(mode==="candle"){
+            candle.style.height=(200*percent)+"px";
+
+            let msg="";
+            if(percent>0.75) msg="🕯️ Candle is steady";
+            else if(percent>0.40) msg="🕯️ Candle is shrinking";
+            else if(percent>0.15) msg="🕯️ Candle is getting low";
+            else if(percent>0) msg="🕯️ Candle is flickering";
+
+            document.getElementById("status").innerText=msg;
+        }
+
+        // END
+        if(timeLeft<=0){
+            clearInterval(intervalId);
+            document.getElementById("flame").style.display="none";
+
+            if(mode==="candle")
+                document.getElementById("status").innerText="🔥 Candle burned out!";
+            else
+                document.getElementById("status").innerText="Time up!";
+
+            return;
+        }
+
+        timeLeft--;
+    },1000);
+}
+
+function readin(){
+    mode="normal";
+    document.getElementById("candleBox").style.display="none";
+    document.getElementById("display").style.display="block";
+    document.getElementById("status").innerText="";
+
+    let input=Number(document.getElementById("min").value);
+    if(input<=0){ alert("Enter valid minutes"); return; }
+
+    startTimer(input);
+}
+
+function showSize(){
+    document.getElementById("size").style.display="inline";
+}
+
+function enableStart(){
+    let size=document.getElementById("size").value;
+    document.getElementById("b3").disabled=(size==="");
+}
+
+function startCandle(){
+    mode="candle";
+
+    document.getElementById("candleBox").style.display="block";
+    document.getElementById("display").style.display="none";
+    document.getElementById("status").innerText="";
+
+    let size=document.getElementById("size").value;
+    let min,max;
+
+    if(size==="Short"){min=30;max=90;}
+    else if(size==="Medium"){min=91;max=180;}
+    else{min=181;max=360;}
+
+    let random=Math.floor(Math.random()*(max-min+1))+min;
+    document.getElementById("info").innerText="Candle size: "+size;
+
+    startTimer(random);
+}
+</script>
+
+</body>
+</html>
