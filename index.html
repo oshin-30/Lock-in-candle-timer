@@ -12,7 +12,7 @@ html, body{
 
 body{
     text-align:center;
-    background:linear-gradient(180deg, #02023d 5%, #e6849b 50%, #feac4d 100%);
+    background: linear-gradient(180deg, #0f2027, #203a43, #2c5364);
     background-repeat:no-repeat;
     background-attachment:fixed;
     color:white;
@@ -44,6 +44,7 @@ button{
     margin:auto;
     border-radius:10px;
     position:relative;
+    transform-origin: bottom;
 }
 
 #candleTime{
@@ -146,8 +147,7 @@ function startTimer(minutes){
 
         // CANDLE LOGIC
         if(mode==="candle"){
-            candle.style.height=(200*percent)+"px";
-
+            candle.style.height = Math.max(10, 200 * percent) + "px";
             let msg="";
             if(percent>0.75) msg="🕯️ Candle is steady";
             else if(percent>0.40) msg="🕯️ Candle is shrinking";
@@ -179,6 +179,7 @@ function readin(){
     document.getElementById("candleBox").style.display="none";
     document.getElementById("display").style.display="block";
     document.getElementById("status").innerText="";
+    document.getElementById("info").innerText="";
 
     let input=Number(document.getElementById("min").value);
     if(input<=0){ alert("Enter valid minutes"); return; }
